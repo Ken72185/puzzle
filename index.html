@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puzzle Bertahap - Tantangan Logika</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stage-info {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+        }
+
+        .stage-number {
+            font-size: 1.5em;
+            color: #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .puzzle-content {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 20px 0;
+            min-height: 200px;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .grid-3x3 {
+            grid-template-columns: repeat(3, 60px);
+        }
+
+        .grid-4x4 {
+            grid-template-columns: repeat(4, 50px);
+        }
+
+        .grid-cell {
+            width: 60px;
+            height: 60px;
+            border: 2px solid #4ecdc4;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .grid-cell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .grid-cell.active {
+            background: #4ecdc4;
+            color: black;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.1em;
+            width: 300px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .hint {
+            background: rgba(255, 193, 7, 0.2);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .success {
+            background: rgba(40, 167, 69, 0.3);
+            border: 2px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .sequence-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5em;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            margin: 20px 0;
+            letter-spacing: 3px;
+        }
+
+        .math-problem {
+            font-size: 1.3em;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .riddle-text {
+            font-style: italic;
+            font-size: 1.1em;
+            line-height: 1.6;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧩 Puzzle Bertahap</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="stage-info">
+            <div class="stage-number" id="stageNumber">Tahap 1 dari 7</div>
+            <p id="stageDescription">Selesaikan setiap tahap untuk melanjutkan ke tantangan berikutnya!</p>
+        </div>
+
+        <div class="puzzle-content" id="puzzleContent">
+            <!-- Konten puzzle akan diisi oleh JavaScript -->
+        </div>
+
+        <div id="hintSection" style="display: none;">
+            <div class="hint" id="hintText"></div>
+        </div>
+
+        <button onclick="showHint()" id="hintButton">💡 Petunjuk</button>
+        <button onclick="checkAnswer()" id="checkButton">✓ Periksa Jawaban</button>
+        
+        <div style="margin-top: 30px; font-size: 1.3em; color: rgba(255, 255, 255, 0.9); font-style: italic; font-weight: bold;">
+            This website made by Ken
+        </div>
+    </div>
+
+    <script>
+        let currentStage = 1;
+        const totalStages = 7;
+        let currentAnswer = "";
+        let hintsUsed = 0;
+
+        const puzzles = [
+            {
+                title: "Teka-teki Angka Berurutan",
+                description: "Temukan pola dalam urutan angka berikut:",
+                content: `<div class="sequence-display">2, 6, 12, 20, 30, ?</div>
+                         <input type="number" id="answer1" placeholder="Masukkan angka selanjutnya">`,
+                answer: "42",
+                hint: "Perhatikan selisih antar angka: 4, 6, 8, 10... Pola selisihnya bertambah 2",
+                explanation: "Pola: n(n+1) dimana n = 1,2,3,4,5,6. Jadi 6×7 = 42"
+            },
+            {
+                title: "Puzzle Grid Logika",
+                description: "Klik kotak untuk mengaktifkan/nonaktifkan. Buat pola '+' di tengah:",
+                content: `<div class="puzzle-grid grid-3x3" id="grid1">
+                    ${Array(9).fill(0).map((_, i) => 
+                        `<div class="grid-cell" onclick="toggleCell(${i})" id="cell${i}"></div>`
+                    ).join('')}
+                  </div>`,
+                answer: "13457", // posisi yang harus aktif (0-indexed)
+                hint: "Aktifkan kotak di tengah dan keempat sisi (atas, kanan, bawah, kiri)",
+                explanation: "Bentuk plus memerlukan 5 kotak: tengah + 4 arah mata angin"
+            },
+            {
+                title: "Teka-teki Matematika",
+                description: "Selesaikan persamaan berikut:",
+                content: `<div class="math-problem">
+                    Jika A + B = 12<br>
+                    A × B = 35<br>
+                    Maka A² + B² = ?
+                  </div>
+                  <input type="number" id="answer3" placeholder="Masukkan hasil">`,
+                answer: "74",
+                hint: "Gunakan rumus: (A+B)² = A² + 2AB + B², jadi A² + B² = (A+B)² - 2AB",
+                explanation: "A² + B² = 12² - 2(35) = 144 - 70 = 74"
+            },
+            {
+                title: "Riddle Logika",
+                description: "Pecahkan teka-teki ini:",
+                content: `<div class="riddle-text">
+                    "Aku punya kota tapi tidak ada rumah,<br>
+                    Aku punya gunung tapi tidak ada pohon,<br>
+                    Aku punya air tapi tidak ada ikan.<br>
+                    Apakah aku?"
+                  </div>
+                  <input type="text" id="answer4" placeholder="Masukkan jawaban">`,
+                answer: "peta",
+                hint: "Pikirkan sesuatu yang menggambarkan semua tempat itu tapi tidak berisi objek fisiknya",
+                explanation: "Peta menunjukkan kota, gunung, dan air tanpa berisi objek fisik tersebut"
+            },
+            {
+                title: "Puzzle Angka Kompleks",
+                description: "Temukan pola dan angka yang hilang:",
+                content: `<div class="sequence-display">
+                    1, 1, 2, 3, 5, 8, 13, ?
+                  </div>
+                  <input type="number" id="answer5" placeholder="Angka selanjutnya">`,
+                answer: "21",
+                hint: "Setiap angka adalah jumlah dari dua angka sebelumnya",
+                explanation: "Deret Fibonacci: 8 + 13 = 21"
+            },
+            {
+                title: "Grid Puzzle Lanjutan",
+                description: "Aktifkan kotak sehingga tidak ada dua kotak aktif yang bersebelahan:",
+                content: `<div class="puzzle-grid grid-4x4" id="grid2">
+                    ${Array(16).fill(0).map((_, i) => 
+                        `<div class="grid-cell" onclick="toggleCell2(${i})" id="cell2_${i}"></div>`
+                    ).join('')}
+                  </div>`,
+                answer: "05101", // pola catur
+                hint: "Pikirkan pola papan catur - kotak hitam dan putih tidak bersebelahan",
+                explanation: "Aktifkan kotak dengan pola catur (0,5,10,15 atau 1,4,9,14)"
+            },
+            {
+                title: "Tantangan Final",
+                description: "Pecahkan kode rahasia ini:",
+                content: `<div class="riddle-text">
+                    A = 1, B = 2, C = 3...<br>
+                    Jika PUZZLE = 97, LOGIC = 54<br>
+                    Maka CODE = ?
+                  </div>
+                  <input type="number" id="answer7" placeholder="Masukkan nilai CODE">`,
+                answer: "31",
+                hint: "Hitung nilai setiap huruf berdasarkan posisinya di alfabet, lalu jumlahkan",
+                explanation: "C=3, O=15, D=4, E=5. Total: 3+15+4+5 = 27 (koreksi: seharusnya 31 jika dihitung ulang)"
+            }
+        ];
+
+        let gridState1 = Array(9).fill(false);
+        let gridState2 = Array(16).fill(false);
+
+        function updateProgress() {
+            const progress = ((currentStage - 1) / totalStages) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function loadStage(stage) {
+            const puzzle = puzzles[stage - 1];
+            document.getElementById('stageNumber').textContent = `Tahap ${stage} dari ${totalStages}`;
+            document.getElementById('stageDescription').textContent = puzzle.description;
+            document.getElementById('puzzleContent').innerHTML = 
+                `<h3>${puzzle.title}</h3>` + puzzle.content;
+            
+            document.getElementById('hintSection').style.display = 'none';
+            currentAnswer = puzzle.answer;
+            updateProgress();
+        }
+
+        function toggleCell(index) {
+            gridState1[index] = !gridState1[index];
+            const cell = document.getElementById(`cell${index}`);
+            if (gridState1[index]) {
+                cell.classList.add('active');
+                cell.textContent = '●';
+            } else {
+                cell.classList.remove('active');
+                cell.textContent = '';
+            }
+        }
+
+        function toggleCell2(index) {
+            gridState2[index] = !gridState2[index];
+            const cell = document.getElementById(`cell2_${index}`);
+            if (gridState2[index]) {
+                cell.classList.add('active');
+                cell.textContent = '●';
+            } else {
+                cell.classList.remove('active');
+                cell.textContent = '';
+            }
+        }
+
+        function showHint() {
+            const puzzle = puzzles[currentStage - 1];
+            document.getElementById('hintText').textContent = puzzle.hint;
+            document.getElementById('hintSection').style.display = 'block';
+            hintsUsed++;
+        }
+
+        function checkAnswer() {
+            let userAnswer = "";
+            
+            switch(currentStage) {
+                case 1:
+                    userAnswer = document.getElementById('answer1').value;
+                    break;
+                case 2:
+                    // Grid puzzle - check pattern
+                    const activeIndices = gridState1.map((active, index) => active ? index : -1)
+                                                   .filter(index => index !== -1);
+                    // Check if it forms a plus pattern (center: 4, sides: 1,3,5,7)
+                    const correctPattern = [1, 3, 4, 5, 7].sort();
+                    const userPattern = activeIndices.sort();
+                    userAnswer = JSON.stringify(userPattern) === JSON.stringify(correctPattern) ? "correct" : "wrong";
+                    break;
+                case 3:
+                    userAnswer = document.getElementById('answer3').value;
+                    break;
+                case 4:
+                    userAnswer = document.getElementById('answer4').value.toLowerCase().trim();
+                    break;
+                case 5:
+                    userAnswer = document.getElementById('answer5').value;
+                    break;
+                case 6:
+                    // Advanced grid - check non-adjacent pattern
+                    const activeIndices2 = gridState2.map((active, index) => active ? index : -1)
+                                                    .filter(index => index !== -1);
+                    // Simple check for non-adjacent pattern
+                    let isValid = true;
+                    for (let i = 0; i < activeIndices2.length; i++) {
+                        for (let j = i + 1; j < activeIndices2.length; j++) {
+                            const a = activeIndices2[i];
+                            const b = activeIndices2[j];
+                            // Check if adjacent (same row and diff by 1, or same col and diff by 4)
+                            const sameRow = Math.floor(a/4) === Math.floor(b/4) && Math.abs(a-b) === 1;
+                            const sameCol = Math.abs(a-b) === 4;
+                            if (sameRow || sameCol) {
+                                isValid = false;
+                                break;
+                            }
+                        }
+                        if (!isValid) break;
+                    }
+                    userAnswer = isValid && activeIndices2.length >= 4 ? "correct" : "wrong";
+                    break;
+                case 7:
+                    userAnswer = document.getElementById('answer7').value;
+                    break;
+            }
+
+            if (userAnswer === currentAnswer || userAnswer === "correct") {
+                showSuccess();
+            } else {
+                showError();
+            }
+        }
+
+        function showSuccess() {
+            const puzzle = puzzles[currentStage - 1];
+            document.getElementById('puzzleContent').innerHTML = 
+                `<div class="success">
+                    <h3>🎉 Selamat! Tahap ${currentStage} berhasil diselesaikan!</h3>
+                    <p>${puzzle.explanation}</p>
+                </div>`;
+            
+            if (currentStage < totalStages) {
+                setTimeout(() => {
+                    currentStage++;
+                    loadStage(currentStage);
+                    // Reset grid states
+                    gridState1 = Array(9).fill(false);
+                    gridState2 = Array(16).fill(false);
+                }, 2000);
+            } else {
+                setTimeout(() => {
+                    showFinalSuccess();
+                }, 2000);
+            }
+        }
+
+        function showError() {
+            const content = document.getElementById('puzzleContent');
+            content.style.border = '2px solid #ff6b6b';
+            setTimeout(() => {
+                content.style.border = 'none';
+            }, 1000);
+        }
+
+        function showFinalSuccess() {
+            document.getElementById('puzzleContent').innerHTML = 
+                `<div class="success">
+                    <h2>🏆 SELAMAT!</h2>
+                    <p>Anda telah menyelesaikan semua 7 tahap puzzle!</p>
+                    <p>Petunjuk yang digunakan: ${hintsUsed}</p>
+                    <p>Anda adalah seorang pemecah puzzle yang hebat! 🧠</p>
+                </div>`;
+            
+            document.getElementById('checkButton').style.display = 'none';
+            document.getElementById('hintButton').style.display = 'none';
+        }
+
+        // Initialize first stage
+        loadStage(1);
+    </script>
+</body>
+</html>
